@@ -1,0 +1,19 @@
+# Override any parent directory .gitignore rules (e.g., home-directory "*")
+!*
+!*/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local environment files
+.env
+.env.*.local
+
+# Logs & editors
+*.log
+.DS_Store
+.vscode/
