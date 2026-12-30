@@ -56,11 +56,14 @@ npm install
 
 ### Environment Configuration
 
-Update `.env` (copied from `.env.example`) with your backend base URL:
+Update `.env` (copied from `.env.example`) with your backend base URL and Bearer token:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8000
+VITE_API_TOKEN=<your_access_token>
 ```
+
+`VITE_API_TOKEN` is required to convert stored procedures (`Authorization: Bearer <token>`). Generate an `access_token` via `POST /api/v1/token`, paste it into `.env`, and restart `npm run dev`.
 
 The app sends `POST` requests to:
 

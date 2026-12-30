@@ -160,13 +160,19 @@ export async function convertStoredProcedure({
   target = 'postgres',
   signal,
 }) {
+  if (!API_TOKEN) {
+    throw new MigrationApiError({
+      title: 'API Token Required',
+      message:
+        'Missing VITE_API_TOKEN in .env. Generate an access token from POST /api/v1/token, add it to VITE_API_TOKEN in .env, and restart the dev server.',
+      status: 401,
+    });
+  }
+
   const headers = {
     'Content-Type': 'application/json',
+    Authorization: `Bearer ${API_TOKEN}`,
   };
-
-  if (API_TOKEN) {
-    headers.Authorization = `Bearer ${API_TOKEN}`;
-  }
 
   let response;
   try {
