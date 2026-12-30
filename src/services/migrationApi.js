@@ -1,5 +1,7 @@
 const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
+const RAW_API_TOKEN = (import.meta.env.VITE_API_TOKEN ?? '').trim();
+const API_TOKEN = RAW_API_TOKEN.replace(/^Bearer\s+/i, '').trim();
 
 // In Vite dev mode, use the proxy paths configured in vite.config.js to avoid browser CORS blocks.
 export const MIGRATIONS_ENDPOINT = import.meta.env.DEV
@@ -95,6 +97,16 @@ function buildApiError(data, status) {
     }
   }
 
+  if (status === 401 || status === 403) {
+    return new MigrationApiError({
+      title: 'Authorization Failed',
+      message:
+        rawMessage ||
+        'Missing, invalid, or expired API token. Update VITE_API_TOKEN in .env (from POST /api/v1/token) and restart the dev server.',
+      status,
+    });
+  }
+
   if (status === 501) {
     return new MigrationApiError({
       title: 'Dialect Not Supported Yet',
@@ -148,13 +160,25 @@ export async function convertStoredProcedure({
   target = 'postgres',
   signal,
 }) {
+  if (!API_TOKEN) {
+    throw new MigrationApiError({
+      title: 'API Token Required',
+      message:
+        'Missing VITE_API_TOKEN in .env. Generate an access token from POST /api/v1/token, add it to VITE_API_TOKEN in .env, and restart the dev server.',
+      status: 401,
+    });
+  }
+
+  const headers = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${API_TOKEN}`,
+  };
+
   let response;
   try {
     response = await fetch(MIGRATIONS_ENDPOINT, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify({
         source,
         target,
